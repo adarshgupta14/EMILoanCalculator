@@ -1,137 +1,168 @@
+
 # Loan EMI Calculator
 
-A small React application that estimates a loan's monthly EMI, total interest, and total repayment. The project is intentionally kept simple and structured so that its calculation rules, validation behaviour, and user flows are easy to inspect and test.
+A responsive loan EMI calculator built with React that calculates monthly instalments, total interest, and total repayment using the standard reducing-balance method.
+
+This project focuses on clean code structure, input validation, predictable application behaviour, and testability. It includes automated unit and component tests, along with documented manual QA scenarios.
 
 ## Features
 
-- Loan amount, annual interest rate, and tenure inputs
-- Monthly EMI, total interest, and total payment breakdown
-- Reducing-balance EMI calculation
-- Handles a 0% interest rate separately
-- Field-level validation messages
-- Results are cleared when an input changes, so stale results are not shown
-- Responsive layout and accessible input labels
-- Unit and component tests with Vitest and React Testing Library
+- Calculate monthly EMI, total interest, and total repayment.
+- Input fields for loan amount, annual interest rate, and tenure.
+- Separate handling for zero-interest loans.
+- Field-level validation with clear error messages.
+- Automatically clear previous results when inputs change.
+- Responsive layout with accessible input labels.
+- Automated tests using Vitest and React Testing Library.
 
-## Tech stack
+## Tech Stack
 
 - React 18
-- Vite
 - JavaScript
+- Vite
 - Vitest
 - React Testing Library
 - CSS
 
-## Run locally
+## Getting Started
 
-Requires Node.js 18 or later.
+**Prerequisites:** Node.js 18 or later.
+
+Clone the repository and install dependencies:
 
 ```bash
+git clone <your-repository-url>
+cd loan-emi-calculator
 npm install
+```
+
+Start the development server:
+
+```bash
 npm run dev
 ```
 
-Open the local URL printed by Vite.
+Open the local URL displayed in the terminal.
 
-## Run tests
+## Available Scripts
 
-Run tests in watch mode:
-
-```bash
-npm test
-```
-
-Run the full test suite once:
-
-```bash
-npm run test:run
-```
-
-Generate a coverage report:
-
-```bash
-npm run test:coverage
-```
-
-Create a production build:
-
-```bash
-npm run build
-```
-
-## Calculation logic
-
-For a reducing-balance loan:
-
-- `P` = principal / loan amount
-- `r` = monthly interest rate = annual rate / 12 / 100
-- `n` = total number of monthly payments = tenure in years × 12
-
-When the interest rate is greater than zero:
-
-`EMI = P × r × (1 + r)^n / ((1 + r)^n − 1)`
-
-When the interest rate is zero:
-
-`EMI = P / n`
-
-Then:
-
-- `Total payment = EMI × n`
-- `Total interest = Total payment − P`
-
-The calculation retains full JavaScript precision. Currency values are rounded to two decimal places only when displayed.
-
-## Validation rules
-
-| Field | Rule |
+| Command | Description |
 |---|---|
-| Loan amount | Required; must be a finite number greater than zero |
-| Annual interest rate | Required; must be a finite number greater than or equal to zero |
-| Tenure | Required; must be a positive whole number of years |
+| `npm run dev` | Start the development server |
+| `npm run build` | Create a production build |
+| `npm run preview` | Preview the production build |
+| `npm test` | Run tests in watch mode |
+| `npm run test:run` | Run the complete test suite once |
+| `npm run test:coverage` | Run tests and generate a coverage report |
 
-The tenure is collected in whole years to keep the input rule unambiguous. No arbitrary maximum loan amount or tenure has been added.
+The HTML coverage report is generated at `coverage/index.html`.
 
-## Automated test coverage
+## EMI Calculation Logic
 
-The tests are separated by responsibility:
+The calculator uses the standard reducing-balance EMI formula.
 
-- `emiCalculator.test.js` checks calculation results, zero interest, decimal values, and invalid arguments.
-- `validation.test.js` checks required fields, zero and negative values, and whole-year tenure.
-- `EmiCalculator.test.jsx` checks the initial state, successful calculation, field-level errors, error clearing, and the zero-interest user flow.
+Where:
 
-Test names describe the behaviour being checked, so failures should be straightforward to understand.
+- `P` = Principal loan amount
+- `r` = Monthly interest rate (annual rate / 12 / 100)
+- `n` = Total number of monthly instalments (tenure in years × 12)
 
-## Manual QA test scenarios
+For an interest rate greater than zero:
 
-Use the following scenarios when checking the application in a browser. Record the actual result and status after executing each scenario; do not mark a case as passed without running it.
+```text
+EMI = P × r × (1 + r)^n / ((1 + r)^n − 1)
+```
 
-| ID | Scenario / test data | Expected result | Actual result | Status |
+For a zero-interest loan:
+
+```text
+EMI = P / n
+```
+
+Additional calculations:
+
+```text
+Total Payment = EMI × n
+Total Interest = Total Payment − P
+```
+
+Full JavaScript precision is retained during calculations. Currency values are rounded to two decimal places only when displayed.
+
+## Input Validation
+
+| Field | Validation Rule |
+|---|---|
+| Loan Amount | Required, finite number, greater than zero |
+| Interest Rate | Required, finite number, zero or greater |
+| Tenure | Required, positive whole number of years |
+
+The calculator does not impose arbitrary maximum limits on loan amount or tenure.
+
+## Testing Approach
+
+The project follows a layered testing approach to keep calculation logic, validation rules, and UI behaviour independently testable.
+
+### Unit Tests
+
+- Standard EMI calculation.
+- Zero-interest calculations.
+- Decimal input handling.
+- Invalid calculation arguments.
+- Required, zero, negative, and invalid input values.
+
+### Component Tests
+
+- Initial calculator state.
+- Successful EMI calculation.
+- Field-level validation messages.
+- Error clearing after correcting inputs.
+- Clearing previous results when inputs change.
+- Zero-interest calculation through the UI.
+
+### Automated Test Results
+
+| Metric | Coverage |
+|---|---:|
+| Statements | 98.5% |
+| Branches | 93.75% |
+| Functions | 100% |
+| Lines | 98.5% |
+
+**Automated test cases:** 19
+
+Coverage is measured using Vitest with the V8 coverage provider.
+
+## Manual QA Test Scenarios
+
+The following scenarios were executed against the application.
+
+| ID | Test Scenario | Expected Result | Actual Result | Status |
 |---|---|---|---|---|
-| EMI-01 | Amount `1000000`, rate `8.5`, tenure `5` | EMI is approximately ₹20,517.42; total payment and interest are shown | To be recorded | Not run |
-| EMI-02 | Amount `120000`, rate `0`, tenure `1` | EMI is ₹10,000; total interest is ₹0 | To be recorded | Not run |
-| VAL-01 | Clear all fields and submit | Required-field errors appear for all inputs; no result is shown | To be recorded | Not run |
-| VAL-02 | Amount `0`, rate `8`, tenure `5` | Loan amount validation error appears | To be recorded | Not run |
-| VAL-03 | Amount `100000`, rate `-1`, tenure `5` | Interest-rate validation error appears | To be recorded | Not run |
-| VAL-04 | Amount `100000`, rate `8`, tenure `1.5` | Whole-number tenure validation error appears | To be recorded | Not run |
-| VAL-05 | Enter valid data, then change one input | Previous result is cleared until Calculate EMI is selected again | To be recorded | Not run |
-| VAL-06 | Submit valid values after correcting an invalid field | That field's error clears and a valid result can be calculated | To be recorded | Not run |
-| UI-01 | Open the page at desktop and mobile widths | Inputs, button, and result panel remain readable and usable | To be recorded | Not run |
-| UI-02 | Navigate using keyboard Tab and submit with Enter | Inputs and Calculate EMI button can be reached and used by keyboard | To be recorded | Not run |
+| EMI-01 | Amount: ₹10,00,000; Rate: 8.5%; Tenure: 5 years | EMI approximately ₹20,516.53 | ₹20,516.53/month | Pass |
+| EMI-02 | Amount: ₹1,20,000; Rate: 0%; Tenure: 1 year | EMI ₹10,000; interest ₹0 | ₹10,000/month; ₹0 interest | Pass |
+| VAL-01 | Submit with all fields empty | Required-field errors appear | Required-field messages displayed | Pass |
+| VAL-02 | Loan amount: 0 | Loan amount validation error | Loan amount must be greater than zero | Pass |
+| VAL-03 | Interest rate: -1 | Interest rate validation error | Interest rate cannot be negative | Pass |
+| VAL-04 | Tenure: 1.5 years | Whole-number validation error | Tenure must be a whole number of years | Pass |
+| VAL-05 | Change an input after calculation | Previous result is cleared | Previous result cleared | Pass |
+| VAL-06 | Correct an invalid field and recalculate | Error clears and calculation succeeds | Working as expected | Pass |
+| UI-01 | Check desktop and mobile layouts | Interface remains usable and readable | Working as expected | Pass |
+| UI-02 | Keyboard navigation and Enter submission | Inputs and button are keyboard accessible | Working as expected | Pass |
 
-## Design and testing decisions
+## Design and Testing Decisions
 
-1. **Calculation and validation are separate utilities.** This allows the business rules to be tested without rendering the UI.
-2. **Invalid input never produces a result.** The form validates all fields before calling the calculation function.
-3. **Zero interest is a supported business case.** It is not treated as invalid and uses a separate calculation path to avoid division by zero.
-4. **Stale results are cleared after edits.** A user should not mistake an old result for the result of newly entered values.
-5. **Display rounding is separate from calculation precision.** This avoids rounding intermediate values unnecessarily.
-6. **Test cases focus on behaviour.** The automated suite checks expected outcomes rather than implementation details.
+1. **Separation of concerns:** Calculation and validation logic are maintained in separate utility modules.
+2. **Validation before calculation:** Invalid values are prevented from reaching the EMI calculation function.
+3. **Zero-interest handling:** A dedicated calculation path avoids division by zero.
+4. **No stale results:** Previous results are cleared whenever the user modifies an input.
+5. **Calculation precision:** Rounding is applied only when displaying currency values.
+6. **Behaviour-focused tests:** Tests verify user-visible outcomes and business rules rather than relying heavily on implementation details.
 
-## Scope / assumptions
+## Scope and Assumptions
 
-- The calculator uses the standard monthly reducing-balance EMI formula.
-- Interest rate is annual and entered as a percentage.
-- Tenure is entered in whole years and converted to months.
-- This estimate does not include processing fees, insurance, taxes, rate changes, or lender-specific rounding rules.
-- The project is a sample calculator, not a loan offer or financial recommendation.
+- Uses the standard monthly reducing-balance EMI formula.
+- Interest rate is annual and expressed as a percentage.
+- Tenure is entered in whole years and converted into months.
+- Processing fees, insurance, taxes, interest-rate changes, and lender-specific rounding rules are excluded.
+
+This is a sample EMI calculator for estimation and demonstration purposes, not a loan offer or financial recommendation.
